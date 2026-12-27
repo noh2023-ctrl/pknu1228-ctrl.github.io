@@ -111,11 +111,12 @@ async function handle(raw){
    beep(false);return;
   }
   const name=roster.get(sid);
-  if((state.get(sid)==='IN')===(mode==='IN'))await sync();
   const last=state.get(sid);
   if(mode==='IN'&&last==='IN'){show('warn',`이미 입장한 재학생입니다\n${sid} ${name}`);beep(false);return}
   if(mode==='OUT'&&last!=='IN'){show('warn',`입장 기록이 없습니다\n${sid} ${name}`);beep(false);return}
-  await add({sid,name,type:mode});localStorage.setItem('mine'+all.at(-1).id,'1');sync();
+  await add({sid,name,type:mode});
+  localStorage.setItem('mine'+all.at(-1).id,'1');
+  sync(); // 네트워크 응답을 기다리지 않고 백그라운드 동기화
   if(mode==='IN'){
    show('IN',`재학생 인증되었습니다.\n${sid} ${name}${last==='OUT'?' (재입장)':''}`);
   }else{
