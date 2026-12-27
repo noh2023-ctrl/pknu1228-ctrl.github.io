@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pknu-gate-v4';
+const CACHE_NAME = 'pknu-gate-v5';
 const ASSETS = [
   './',
   './index.html',
