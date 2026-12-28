@@ -1,9 +1,7 @@
-const CACHE_NAME = 'pknu-gate-v5';
+const CACHE_NAME = 'pknu-gate-v7';
 const ASSETS = [
   './',
-  './index.html',
-  './title.png',
-  './logo.png'
+  './index.html'
 ];
 
 self.addEventListener('install', (event) => {
