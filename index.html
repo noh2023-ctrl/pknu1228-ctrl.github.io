@@ -1,7 +1,7 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>행사 출입 확인</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>국립부경대학교 임시 학생총회 출입 확인</title>
 <style>
 body{margin:0;font-family:system-ui,"Noto Sans KR",sans-serif;background:#eef1f4;color:#14202b}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:#14324a;color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#14324a;color:#fff}
 #count{font-size:56px;font-weight:800}
 main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px}@media(max-width:700px){main{grid-template-columns:1fr}}
 video{width:100%;background:#000;border-radius:8px}
@@ -15,16 +15,15 @@ table{width:100%;border-collapse:collapse;background:#fff}td{padding:6px 8px;bor
 :root{color-scheme:dark}
 body{color:#fff;min-height:100vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"),linear-gradient(215deg,#3b5877 0%,#16294a 30%,#0d1930 70%,#0a1222 100%) fixed}
 header{background:none;border-bottom:1px solid #ffffff30;gap:12px;flex-wrap:wrap}
-.brand{width:min(420px,60vw)}
+.brand-title{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:800;letter-spacing:-0.02em;color:#fff}
 #info,#net{font-size:15px;color:#b9c8da}
 #count{background:linear-gradient(90deg,#fff,#c9ced6);-webkit-background-clip:text;background-clip:text;color:transparent}
 video{border:1px solid #ffffff30;border-radius:16px;background:#050a14}
 button,input,.file{background:#ffffff14;border-color:#ffffff38;color:#fff;border-radius:12px}
 #in.on{background:#fff;color:#0d1930}#out.on{background:#f2b8b0;color:#3a0d0a}
-#result{border-radius:16px;border:1px solid #ffffff30;min-height:220px;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#0a1222 url(logo.png) center/auto 62% no-repeat;text-shadow:0 2px 8px #000a}
+#result{border-radius:16px;border:1px solid #ffffff30;min-height:220px;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#0a1222;text-shadow:0 2px 8px #000a}
 #result.IN{background:#0b7a4b}#result.OUT{background:#b4531a}#result.warn{background:#ffd43b;color:#111;text-shadow:none}#result.bad{background:#b3161b}
 table{background:#ffffff0d}td{border-color:#ffffff1f}
-#result::after{content:attr(data-n);white-space:pre;font-size:28px;font-weight:700;line-height:1.2}
 button,.file{cursor:pointer;font-weight:700;background:linear-gradient(180deg,#ffffff2b,#ffffff0f);border:1px solid #ffffff40;border-radius:999px;padding:13px 22px;box-shadow:inset 0 1px 0 #ffffff33,0 4px 12px #0006}
 button:active,.file:active{transform:translateY(2px);box-shadow:inset 0 2px 6px #0006}
 button:focus-visible,.file:focus-within{outline:3px solid #9cc4ff;outline-offset:2px}
@@ -36,9 +35,9 @@ button:focus-visible,.file:focus-within{outline:3px solid #9cc4ff;outline-offset
 #reset{color:#ffb4ae}
 footer{text-align:center;padding:16px;color:#b9c8da;font-size:14px}
 #stat{text-align:center;font-size:14px;color:#b9c8da;margin:8px 0}
-#result::after{content:none}#result{padding-bottom:110px}#now{position:relative;margin-top:-108px;height:108px;text-align:center;font-size:20px;pointer-events:none}#result.warn+#now,#result.warn+#now #count{color:#111}
+#result{padding-bottom:110px}#now{position:relative;margin-top:-108px;height:108px;text-align:center;font-size:20px;pointer-events:none}#result.warn+#now,#result.warn+#now #count{color:#111}
 </style></head><body>
-<header><img class="brand" alt="국립부경대학교 임시 학생총회" src="title.png"><div><div id="info">명단(3412.xlsx)을 먼저 불러오세요</div><div id="net"></div></div></header>
+<header><h1 class="brand-title">국립부경대학교 임시 학생총회</h1><div><div id="info">명단(3412.xlsx)을 먼저 불러오세요</div><div id="net"></div></div></header>
 <main><section>
 <div class="row"><select id="tab" aria-label="태블릿 번호"><option>TAB-1</option><option>TAB-2</option><option>TAB-3</option></select><button id="flush">지금 전송</button></div>
 <div class="row"><button id="in" class="on">입장</button><button id="out">퇴장</button></div>
@@ -55,7 +54,7 @@ footer{text-align:center;padding:16px;color:#b9c8da;font-size:14px}
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let db,roster=new Map(),events=[],state=new Map(),mode='IN',busy=false,stream,facing='environment',seen={code:'',t:0},audio,all=[],syncing=null;
+let db,roster=new Map(),events=[],state=new Map(),mode='IN',busy=false,stream,facing='environment',seen={code:'',t:0},audio,all=[],syncing=null,epoch=0,resetting=false;
 const DEFAULT_URL='https://script.google.com/macros/s/AKfycbymXiiKDgga81mfbOKukzDEhBaVMAUR_RgBQMnAn61Wp0mdkvteTDydM46QDufQp-lN/exec';
 const getUrl=()=>localStorage.getItem('sheet_url')||DEFAULT_URL;
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -63,6 +62,11 @@ function write(store,fn){return new Promise((ok,no)=>{const t=db.transaction(sto
 let timer;
 function show(cls,text){clearTimeout(timer);if(cls==='warn'||cls==='bad')timer=setTimeout(()=>show('','대기 중'),6000);$('result').className=cls;$('result').textContent=text}
 function beep(good){if(!audio)return;const o=audio.createOscillator();o.frequency.value=good?1200:220;o.connect(audio.destination);o.start();o.stop(audio.currentTime+(good?.12:.5))}
+function clearMineKeys(){
+ const keys=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mine'))keys.push(k)}
+ for(const k of keys)localStorage.removeItem(k);
+}
 function render(){
  const off=new Set(all.filter(e=>e.type==='X').map(e=>e.ref));
  events=all.filter(e=>e.type!=='X'&&!off.has(e.id)).sort((a,b)=>a.time-b.time);
@@ -72,21 +76,29 @@ function render(){
  $('count').textContent=inside;
  $('info').textContent=roster.size?`명단 ${roster.size}명, 기록 ${events.length}건`:'명단(3412.xlsx)을 먼저 불러오세요';
  const n=all.filter(e=>!e.sent).length;
- $('net').textContent=(localStorage.getItem('ok')==='1'?'시트 연결됨':'시트 연결 대기중')+(n?`, 미전송 ${n}건`:'');
+ $('net').textContent=resetting?'초기화 중...':((localStorage.getItem('ok')==='1'?'시트 연결됨':'시트 연결 대기중')+(n?`, 미전송 ${n}건`:''));
  $('log').replaceChildren(...events.slice(-10).reverse().map(e=>{const tr=document.createElement('tr');for(const x of [new Date(e.time).toLocaleTimeString('ko-KR'),e.type==='IN'?'입장':'퇴장',e.sid,e.name,e.tab||'',e.sent?'전송':'대기']){tr.insertCell().textContent=x}return tr}));
 }
 async function add(x){const e={...x,id:crypto.randomUUID(),time:Date.now(),tab:$('tab').value,sent:0};await write('events',s=>{const r=s.add(e);r.onsuccess=()=>e.seq=r.result});all.push(e);render()}
 function sync(){
+ if(resetting||!db)return Promise.resolve();
+ const myEpoch=epoch;
  return syncing||=(async()=>{
   try{
    const out=all.filter(e=>!e.sent).slice(0,200),since=+localStorage.getItem('since')||0;
    const r=await(await fetch(getUrl(),{method:'POST',body:JSON.stringify({since,events:out}),signal:AbortSignal.timeout(10000)})).json();
+   if(myEpoch!==epoch||resetting)return;
    if(!r.ok)throw r.error;
-   const have=new Set(all.map(e=>e.id)),fresh=r.events.filter(e=>!have.has(e.id)).map(e=>({...e,sent:1}));
+   const have=new Set(all.map(e=>e.id)),fresh=(r.events||[]).filter(e=>!have.has(e.id)).map(e=>({...e,sent:1}));
    await write('events',s=>{for(const e of out)s.put({...e,sent:1});for(const e of fresh){const q=s.add(e);q.onsuccess=()=>e.seq=q.result}});
-   for(const e of out)e.sent=1;all.push(...fresh);localStorage.setItem('since',r.next);localStorage.setItem('ok','1');
-  }catch(e){localStorage.setItem('ok','0')}
-  finally{syncing=null;render()}
+   if(myEpoch!==epoch||resetting)return;
+   const outIds=new Set(out.map(e=>e.id));
+   for(const e of all)if(outIds.has(e.id))e.sent=1;
+   all.push(...fresh);
+   if(typeof r.next==='number')localStorage.setItem('since',String(r.next));
+   localStorage.setItem('ok','1');
+  }catch(e){if(myEpoch===epoch)localStorage.setItem('ok','0')}
+  finally{syncing=null;if(myEpoch===epoch)render()}
  })();
 }
 function parse(raw){
@@ -101,7 +113,7 @@ function find(raw){
  return sid&&roster.has(sid)?sid:null;
 }
 async function handle(raw){
- if(busy)return;busy=true;
+ if(busy||resetting)return;busy=true;
  try{
   if(!roster.size){show('warn','명단(3412.xlsx)을 먼저 불러오세요');return}
   const extracted=parse(raw);
@@ -116,7 +128,7 @@ async function handle(raw){
   if(mode==='OUT'&&last!=='IN'){show('warn',`입장 기록이 없습니다\n${sid} ${name}`);beep(false);return}
   await add({sid,name,type:mode});
   localStorage.setItem('mine'+all.at(-1).id,'1');
-  sync(); // 네트워크 응답을 기다리지 않고 백그라운드 동기화
+  sync();
   if(mode==='IN'){
    show('IN',`재학생 인증되었습니다.\n${sid} ${name}${last==='OUT'?' (재입장)':''}`);
   }else{
@@ -129,7 +141,7 @@ async function handle(raw){
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 function scan(){
  const v=$('v');
- if(v.readyState>=2&&!busy&&typeof jsQR==='function'){
+ if(v.readyState>=2&&!busy&&!resetting&&typeof jsQR==='function'){
   const k=Math.min(1,800/v.videoWidth);canvas.width=v.videoWidth*k;canvas.height=v.videoHeight*k;
   ctx.drawImage(v,0,0,canvas.width,canvas.height);
   const q=jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
@@ -176,8 +188,26 @@ $('save').onclick=()=>{
  add('학생별',[['학번','이름','현재상태','입장횟수','최초입장','마지막기록'],...[...state].map(([sid,s])=>{const l=events.filter(e=>e.sid===sid),i=l.filter(e=>e.type==='IN');return[sid,l[0].name,s==='IN'?'행사장 안':'퇴장',i.length,t(i[0].time),t(l.at(-1).time)]})]);
  XLSX.writeFile(wb,`출입기록_${new Date().toLocaleString('sv').replace(/\D/g,'')}.xlsx`);
 };
-$('undo').onclick=async()=>{const e=[...events].reverse().find(e=>all.find(x=>x.id===e.id).seq&&localStorage.getItem('mine'+e.id));if(!e){show('warn','이 태블릿에서 취소할 기록이 없습니다');return}if(!confirm(`${e.sid} ${e.name} 기록을 취소할까요?`))return;await add({type:'X',ref:e.id,sid:e.sid,name:e.name});seen.t=0;show('','취소했습니다');sync()};
-$('reset').onclick=async()=>{if(prompt('이 태블릿의 기록을 지웁니다. 시트는 직접 비워 주세요.\n지우려면 "초기화" 입력')!=='초기화')return;await syncing;await write('events',s=>s.clear());all=[];localStorage.setItem('since','0');render();show('','초기화했습니다')};
+$('undo').onclick=async()=>{const e=[...events].reverse().find(e=>{const rec=all.find(x=>x.id===e.id);return rec&&rec.seq!=null&&localStorage.getItem('mine'+e.id)});if(!e){show('warn','이 태블릿에서 취소할 기록이 없습니다');return}if(!confirm(`${e.sid} ${e.name} 기록을 취소할까요?`))return;await add({type:'X',ref:e.id,sid:e.sid,name:e.name});seen.t=0;show('','취소했습니다');sync()};
+$('reset').onclick=async()=>{
+ if(prompt('이 태블릿의 기록을 지웁니다. 시트는 직접 비워 주세요.\n지우려면 "초기화" 입력')!=='초기화')return;
+ resetting=true;epoch++;render();
+ try{
+  if(syncing)await syncing.catch(()=>{});
+  await write('events',s=>s.clear());
+  all=[];events=[];state=new Map();seen={code:'',t:0};
+  clearMineKeys();
+  localStorage.setItem('since','0');
+  localStorage.removeItem('ok');
+  render();
+  show('','초기화했습니다');
+ }catch(err){
+  show('bad','초기화 실패\n'+err);
+ }finally{
+  resetting=false;
+  render();
+ }
+};
 $('link').onclick=()=>{const u=prompt('웹 앱 URL (/exec 로 끝남)',getUrl());if(u===null)return;localStorage.setItem('sheet_url',u.trim());localStorage.setItem('since','0');render();sync()};
 async function start(){
  const o=indexedDB.open('gate2',1);o.onupgradeneeded=()=>{o.result.createObjectStore('events',{keyPath:'seq',autoIncrement:true});o.result.createObjectStore('roster')};
